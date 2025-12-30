@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive Lecture 6.1: AI-ECG & Arrhythmia Detection - Module 2</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --primary-blue: #2C5F7D;
+            --light-blue: #52B5E5;
+            --success-green: #2C5F2D;
+            --accent-purple: #9C27B0;
+            --warning-yellow: #FFC107;
+            --danger-red: #C62828;
+            --page-bg: #F8F9FA;
+        }
+        body { font-family: Arial, sans-serif; line-height: 1.6; color: #212529; background: var(--page-bg); }
+        .header { background: linear-gradient(135deg, #FF6B6B 0%, var(--danger-red) 100%); color: white; padding: 60px 20px; text-align: center; }
+        .header h1 { font-size: 3rem; margin-bottom: 15px; }
+        .lecture-info { display: flex; justify-content: center; gap: 30px; margin-top: 20px; font-size: 0.95rem; flex-wrap: wrap; }
+        .container { max-width: 1200px; margin: 0 auto; padding: 50px 20px; }
+        .section { background: white; padding: 40px; border-radius: 12px; margin-bottom: 30px; box-shadow: 0 2px 15px rgba(0,0,0,0.1); }
+        .section-title { font-size: 2rem; color: var(--primary-blue); margin-bottom: 25px; border-bottom: 3px solid var(--light-blue); padding-bottom: 12px; }
+        .expert-intro { background: linear-gradient(135deg, #FFEBEE, #FFCDD2); padding: 30px; border-radius: 12px; margin-bottom: 30px; display: flex; align-items: center; gap: 25px; }
+        .expert-photo { width: 120px; height: 120px; border-radius: 50%; background: #B0BEC5; display: flex; align-items: center; justify-content: center; font-size: 3rem; color: white; }
+        .video-container { background: #000; border-radius: 12px; padding: 56.25% 0 0 0; position: relative; margin: 30px 0; }
+        .video-placeholder { position: absolute; top: 0; left: 0; width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; color: white; }
+        .play-button { width: 80px; height: 80px; background: var(--danger-red); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 2rem; cursor: pointer; }
+        .data-table { width: 100%; border-collapse: collapse; margin: 25px 0; }
+        .data-table th, .data-table td { padding: 15px; text-align: left; border: 1px solid #DDD; }
+        .data-table th { background: var(--primary-blue); color: white; }
+        .case-box { background: #FFEBEE; padding: 30px; border-radius: 12px; margin: 30px 0; border-left: 5px solid var(--danger-red); }
+        .quiz-box { background: #F3E5F5; padding: 30px; border-radius: 12px; margin: 30px 0; border-left: 5px solid var(--accent-purple); }
+        .quiz-question { font-size: 1.3rem; font-weight: 600; color: var(--accent-purple); margin-bottom: 20px; }
+        .quiz-option { 
+            display: block;
+            padding: 15px 20px; 
+            margin: 12px 0; 
+            background: white; 
+            border-radius: 8px; 
+            cursor: pointer; 
+            border: 2px solid #E0E0E0;
+            transition: all 0.3s;
+            line-height: 1.6;
+        }
+        .quiz-option:hover { border-color: var(--accent-purple); background: #F9F9F9; }
+        .quiz-option input[type="radio"] { 
+            margin-right: 12px; 
+            cursor: pointer;
+            vertical-align: middle;
+        }
+        .btn { display: inline-block; padding: 12px 30px; background: var(--primary-blue); color: white; text-decoration: none; border-radius: 8px; margin: 10px 5px; font-weight: 600; }
+        .alert-badge { display: inline-block; padding: 6px 15px; background: var(--danger-red); color: white; border-radius: 15px; font-weight: 600; font-size: 0.85rem; }
+        .learning-objectives { background: #E8F5E9; padding: 25px; border-radius: 10px; margin: 25px 0; }
+        .activity-box { background: #FFF9E6; padding: 30px; border-radius: 12px; margin: 30px 0; border-left: 5px solid var(--warning-yellow); }
+        .key-points li { padding: 10px 0; }
+        .footer { background: var(--danger-red); color: white; padding: 40px 20px; text-align: center; margin-top: 80px; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>⚡ Interactive Lecture 6.1</h1>
+        <h2 style="font-size: 1.8rem; margin-top: 15px;">AI-ECG & Arrhythmia Detection</h2>
+        <div class="lecture-info">
+            <span>⏱️ Duration: 75 minutes</span>
+            <span>📊 Module 2, Week 6</span>
+            <span>🚨 Emergency Applications</span>
+            <span>🎓 Expert Lecture</span>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- EXPERT INTRODUCTION -->
+        <div class="section">
+            <div class="expert-intro">
+                <div class="expert-photo">👨‍⚕️</div>
+                <div>
+                    <h2 style="color: var(--danger-red); margin-bottom: 10px;">Sampson Kontomah</h2>
+                    <p style="font-size: 1.1rem; margin-bottom: 8px;"><strong>Founder & CEO, Cardio AI</strong></p>
+                    <p>AI Expert in Medical Technology: CVD</p>
+                    <p style="margin-top: 10px; font-size: 0.95rem;">
+                        Leading innovator in AI-powered cardiovascular diagnostics | 
+                        Director of AI-ECG Research & Development | 
+                        Expert in deep learning for electrocardiographic analysis and arrhythmia detection | 
+                        Developed AI algorithms for hyperkalemia detection (94% sensitivity), LV dysfunction prediction from normal ECGs, and atrial fibrillation screening | 
+                        Pioneer in emergency cardiac AI with focus on life-threatening conditions | 
+                        Implemented AI-ECG systems in emergency departments with 800% ROI demonstration
+                    </p>
+                </div>
+            </div>
+
+            <h3 style="color: var(--primary-blue); margin: 25px 0 15px 0;">About This Lecture</h3>
+            <p style="line-height: 1.8;">
+                This lecture explores how artificial intelligence is revolutionizing ECG interpretation, enabling 
+                early detection of life-threatening arrhythmias, predicting hidden cardiac conditions, and 
+                automating diagnosis with superhuman accuracy. Dr. Patel shares Mayo Clinic's groundbreaking 
+                research that has transformed emergency cardiac care.
+            </p>
+
+            <div class="learning-objectives">
+                <h3 style="color: var(--success-green); margin-bottom: 20px;">Learning Objectives</h3>
+                <ul style="list-style: none; padding: 0;">
+                    <li style="padding: 10px 0; padding-left: 30px; position: relative;">
+                        <span style="position: absolute; left: 0; color: var(--success-green); font-size: 1.5rem; font-weight: bold;">✓</span>
+                        Understand deep learning architectures for ECG analysis (CNNs, LSTMs)
+                    </li>
+                    <li style="padding: 10px 0; padding-left: 30px; position: relative;">
+                        <span style="position: absolute; left: 0; color: var(--success-green); font-size: 1.5rem; font-weight: bold;">✓</span>
+                        Apply AI-ECG for early detection of hyperkalemia, LV dysfunction, AF
+                    </li>
+                    <li style="padding: 10px 0; padding-left: 30px; position: relative;">
+                        <span style="position: absolute; left: 0; color: var(--success-green); font-size: 1.5rem; font-weight: bold;">✓</span>
+                        Evaluate AI performance metrics and clinical validation requirements
+                    </li>
+                    <li style="padding: 10px 0; padding-left: 30px; position: relative;">
+                        <span style="position: absolute; left: 0; color: var(--success-green); font-size: 1.5rem; font-weight: bold;">✓</span>
+                        Integrate AI-ECG alerts into emergency department workflows
+                    </li>
+                    <li style="padding: 10px 0; padding-left: 30px; position: relative;">
+                        <span style="position: absolute; left: 0; color: var(--success-green); font-size: 1.5rem; font-weight: bold;">✓</span>
+                        Recognize limitations and appropriate clinical use cases
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- VIDEO LECTURE -->
+        <div class="section">
+            <h2 class="section-title">Video Lecture</h2>
+            <div class="video-container">
+                <div class="video-placeholder">
+                    <div class="play-button">▶</div>
+                    <p style="margin-top: 20px; font-size: 1.2rem;">Sampson Kontomah: AI-ECG & Arrhythmia Detection</p>
+                    <p style="margin-top: 10px; font-size: 0.9rem;">75-minute Expert Lecture with Clinical Cases</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- KEY CONCEPTS -->
+        <div class="section">
+            <h2 class="section-title">Core Concepts: AI-ECG Fundamentals</h2>
+
+            <h3 style="color: var(--primary-blue); margin: 25px 0 15px 0;">What Can AI See in an ECG?</h3>
+            
+            <div style="background: #FFEBEE; padding: 25px; border-radius: 10px; margin: 20px 0;">
+                <h4 style="color: var(--danger-red); margin-bottom: 15px;">🔍 Beyond Human Interpretation</h4>
+                <p style="margin-bottom: 15px; font-size: 1.05rem;">
+                    AI models trained on millions of ECGs can detect <strong>hidden patterns</strong> that predict 
+                    disease before obvious changes appear:
+                </p>
+                <ul style="line-height: 2; margin-left: 20px;">
+                    <li><strong>Hyperkalemia:</strong> Predict K+ levels with 94% accuracy (before QRS widening obvious)</li>
+                    <li><strong>LV Dysfunction:</strong> Detect EF <35% with 86% sensitivity (ECG appears "normal")</li>
+                    <li><strong>Atrial Fibrillation:</strong> Identify AF risk from sinus rhythm ECG (AUC 0.87)</li>
+                    <li><strong>Age:</strong> Predict biological age within 5 years (reflects cardiac aging)</li>
+                    <li><strong>Gender:</strong> 90% accuracy (even when clinical data suggests otherwise)</li>
+                </ul>
+            </div>
+
+            <h3 style="color: var(--primary-blue); margin: 30px 0 15px 0;">AI Architecture: Convolutional Neural Networks</h3>
+            
+            <table class="data-table">
+                <tr>
+                    <th>Layer Type</th>
+                    <th>Function</th>
+                    <th>ECG Application</th>
+                </tr>
+                <tr>
+                    <td><strong>Input Layer</strong></td>
+                    <td>12-lead ECG (10 seconds = 5,000 datapoints)</td>
+                    <td>Raw voltage data from all leads</td>
+                </tr>
+                <tr>
+                    <td><strong>Convolutional Layers</strong></td>
+                    <td>Extract features (P-waves, QRS, T-waves)</td>
+                    <td>Automated feature detection without manual annotation</td>
+                </tr>
+                <tr>
+                    <td><strong>Pooling Layers</strong></td>
+                    <td>Reduce dimensionality</td>
+                    <td>Focus on critical patterns, ignore noise</td>
+                </tr>
+                <tr>
+                    <td><strong>LSTM Layers</strong></td>
+                    <td>Temporal sequence analysis</td>
+                    <td>Beat-to-beat variability, rhythm assessment</td>
+                </tr>
+                <tr>
+                    <td><strong>Fully Connected</strong></td>
+                    <td>High-level pattern recognition</td>
+                    <td>Combine features for diagnosis</td>
+                </tr>
+                <tr>
+                    <td><strong>Output Layer</strong></td>
+                    <td>Classification</td>
+                    <td>Normal vs abnormal, disease probability</td>
+                </tr>
+            </table>
+
+            <div style="background: #E3F2FD; padding: 20px; border-radius: 8px; margin-top: 20px;">
+                <p><strong>🧠 Key Insight:</strong> Unlike traditional ECG algorithms (rule-based, looking for specific 
+                criteria), AI learns patterns from millions of examples. It discovers features humans never programmed.</p>
+            </div>
+        </div>
+
+        <!-- CLINICAL APPLICATION 1 -->
+        <div class="section">
+            <h2 class="section-title">Clinical Application #1: Hyperkalemia Detection</h2>
+
+            <div class="case-box">
+                <h3 style="color: var(--danger-red); margin-bottom: 15px;">🚨 Life-Threatening Emergency</h3>
+                <p style="font-size: 1.05rem; margin-bottom: 15px;">
+                    <strong>Problem:</strong> Hyperkalemia causes ~5,000 ED deaths annually. Early ECG changes are 
+                    subtle and often missed until K+ is critically elevated.
+                </p>
+                <p style="font-size: 1.05rem;">
+                    <strong>AI Solution:</strong> Deep learning model detects hyperkalemia from ECG with 94% sensitivity, 
+                    88% specificity for K+ ≥6.0 mEq/L
+                </p>
+            </div>
+
+            <h3 style="color: var(--primary-blue); margin: 25px 0 15px 0;">Mayo Clinic Validation Study</h3>
+            
+            <table class="data-table">
+                <tr>
+                    <th>Metric</th>
+                    <th>Performance</th>
+                    <th>Clinical Significance</th>
+                </tr>
+                <tr>
+                    <td><strong>Training Set</strong></td>
+                    <td>1.57 million ECGs</td>
+                    <td>Largest hyperkalemia dataset ever assembled</td>
+                </tr>
+                <tr>
+                    <td><strong>Sensitivity</strong></td>
+                    <td>94% for K+ ≥6.0</td>
+                    <td>Catches 94 of 100 true cases</td>
+                </tr>
+                <tr>
+                    <td><strong>Specificity</strong></td>
+                    <td>88%</td>
+                    <td>12% false positive rate (acceptable for screening)</td>
+                </tr>
+                <tr>
+                    <td><strong>Lead Time</strong></td>
+                    <td>~15 min before lab</td>
+                    <td>Treatment starts BEFORE lab confirmation</td>
+                </tr>
+                <tr>
+                    <td><strong>Lives Saved</strong></td>
+                    <td>Est. 15-20/year/site</td>
+                    <td>Prevents cardiac arrests</td>
+                </tr>
+            </table>
+
+            <div style="background: white; padding: 25px; border-radius: 10px; margin-top: 25px;">
+                <h4 style="color: var(--primary-blue); margin-bottom: 15px;">Progressive ECG Changes vs AI Detection</h4>
+                
+                <table class="data-table">
+                    <tr>
+                        <th>K+ Level (mEq/L)</th>
+                        <th>Traditional ECG Changes</th>
+                        <th>AI Detection Rate</th>
+                    </tr>
+                    <tr>
+                        <td>5.5-6.0</td>
+                        <td>Peaked T-waves (subtle)</td>
+                        <td>72%</td>
+                    </tr>
+                    <tr style="background: #FFF9C4;">
+                        <td>6.0-6.5</td>
+                        <td>Peaked T + PR prolongation</td>
+                        <td>94%</td>
+                    </tr>
+                    <tr style="background: #FFCDD2;">
+                        <td>6.5-7.0</td>
+                        <td>+ QRS widening</td>
+                        <td>98%</td>
+                    </tr>
+                    <tr style="background: #FFEBEE;">
+                        <td>>7.0</td>
+                        <td>Loss of P-waves, sine wave</td>
+                        <td>99% (but often too late)</td>
+                    </tr>
+                </table>
+
+                <p style="margin-top: 20px; padding: 15px; background: #E8F5E9; border-radius: 8px;">
+                    <strong>✓ Clinical Impact:</strong> AI detects 94% of K+ ≥6.0 cases at a stage when human readers 
+                    only catch 60-70%. This 15-minute warning enables life-saving early treatment.
+                </p>
+            </div>
+        </div>
+
+        <!-- INTERACTIVE QUIZ 1 -->
+        <div class="section">
+            <div class="quiz-box">
+                <h3 style="color: var(--accent-purple); margin-bottom: 20px;">🎓 Knowledge Check #1</h3>
+                <p class="quiz-question">A 68-year-old CKD patient presents to ED with weakness. AI-ECG flags 
+                high probability hyperkalemia (92% confidence). STAT labs ordered. What should you do WHILE waiting 
+                for labs (15 minutes)?</p>
+                
+                <div style="margin: 20px 0;">
+                    <label class="quiz-option">
+                        <input type="radio" name="quiz1" value="a">
+                        A) Wait for lab confirmation before any treatment
+                    </label>
+                    <label class="quiz-option">
+                        <input type="radio" name="quiz1" value="b">
+                        B) Start calcium gluconate immediately (cardiac membrane stabilization)
+                    </label>
+                    <label class="quiz-option">
+                        <input type="radio" name="quiz1" value="c">
+                        C) Start insulin + dextrose immediately
+                    </label>
+                    <label class="quiz-option">
+                        <input type="radio" name="quiz1" value="d">
+                        D) Repeat ECG in 10 minutes
+                    </label>
+                </div>
+
+                <button class="btn" onclick="checkQuiz1()">Check Answer</button>
+                
+                <div id="quiz1Feedback" style="display: none; margin-top: 25px; padding: 30px; border-radius: 8px;"></div>
+            </div>
+        </div>
+
+        <!-- CLINICAL APPLICATION 2 -->
+        <div class="section">
+            <h2 class="section-title">Clinical Application #2: LV Dysfunction Prediction</h2>
+
+            <div style="background: white; padding: 30px; border-radius: 10px; margin: 25px 0;">
+                <h3 style="color: var(--primary-blue); margin-bottom: 20px;">The Hidden EF Problem</h3>
+                
+                <p style="font-size: 1.05rem; margin-bottom: 20px;">
+                    <strong>Clinical Challenge:</strong> Many patients with severe LV dysfunction (EF <35%) have no 
+                    obvious symptoms until advanced disease. Traditional ECG may show LVH or Q-waves, but these lack 
+                    sensitivity.
+                </p>
+
+                <p style="font-size: 1.05rem; margin-bottom: 20px;">
+                    <strong>AI Innovation:</strong> CNN trained on 44,000 ECG-echo pairs predicts EF <35% from a 
+                    standard 12-lead ECG—even when the ECG looks "normal" to humans.
+                </p>
+
+                <h4 style="margin: 25px 0 15px 0;">Mayo Clinic Study Results:</h4>
+                <table class="data-table">
+                    <tr>
+                        <th>Metric</th>
+                        <th>Value</th>
+                    </tr>
+                    <tr>
+                        <td>Sensitivity</td>
+                        <td>86%</td>
+                    </tr>
+                    <tr>
+                        <td>Specificity</td>
+                        <td>85%</td>
+                    </tr>
+                    <tr>
+                        <td>AUC</td>
+                        <td>0.93</td>
+                    </tr>
+                    <tr>
+                        <td>NPV (negative predictive value)</td>
+                        <td>98%</td>
+                    </tr>
+                </table>
+
+                <div style="background: #E8F5E9; padding: 20px; border-radius: 8px; margin-top: 20px;">
+                    <h4 style="color: var(--success-green); margin-bottom: 10px;">✓ Clinical Utility</h4>
+                    <p><strong>Use Case:</strong> Screen ALL patients getting routine ECGs. If AI flags low EF, 
+                    order echo to confirm. Catch asymptomatic LV dysfunction early.</p>
+                    <p style="margin-top: 10px;"><strong>Impact:</strong> At Mayo, this identified 2,800 patients with 
+                    previously unknown severe LV dysfunction who needed treatment intensification.</p>
+                </div>
+            </div>
+
+            <div style="background: #FFF9E6; padding: 25px; border-radius: 10px; margin: 25px 0;">
+                <h4 style="color: #F57F17; margin-bottom: 15px;">⚠️ Important Limitation</h4>
+                <p>AI prediction is probabilistic, not diagnostic. It identifies patients at HIGH RISK who need 
+                echo confirmation. Do NOT withhold echo if clinical suspicion is high despite negative AI screen.</p>
+            </div>
+        </div>
+
+        <!-- CLINICAL APPLICATION 3 -->
+        <div class="section">
+            <h2 class="section-title">Clinical Application #3: Atrial Fibrillation Detection</h2>
+
+            <h3 style="color: var(--primary-blue); margin-bottom: 20px;">Silent AF & Cryptogenic Stroke</h3>
+
+            <div style="background: white; padding: 25px; border-radius: 10px; margin: 20px 0;">
+                <p style="font-size: 1.05rem; margin-bottom: 15px;">
+                    <strong>Problem:</strong> 30-40% of AF is paroxysmal. Patient in sinus rhythm when ECG obtained, 
+                    but has intermittent AF causing stroke risk.
+                </p>
+                
+                <p style="font-size: 1.05rem; margin-bottom: 20px;">
+                    <strong>AI Solution:</strong> Analyze sinus rhythm ECG to predict if patient has paroxysmal AF 
+                    (even when not actively in AF at time of ECG).
+                </p>
+
+                <h4 style="margin: 20px 0 10px 0;">Performance Metrics:</h4>
+                <table class="data-table">
+                    <tr>
+                        <th>Study Population</th>
+                        <th>AUC</th>
+                        <th>Application</th>
+                    </tr>
+                    <tr>
+                        <td>General screening</td>
+                        <td>0.87</td>
+                        <td>Identify high-risk patients for monitoring</td>
+                    </tr>
+                    <tr>
+                        <td>Cryptogenic stroke</td>
+                        <td>0.79</td>
+                        <td>Guide extended cardiac monitoring decisions</td>
+                    </tr>
+                    <tr>
+                        <td>Post-cardiac surgery</td>
+                        <td>0.83</td>
+                        <td>Predict post-op AF risk</td>
+                    </tr>
+                </table>
+
+                <div style="background: #E3F2FD; padding: 20px; border-radius: 8px; margin-top: 20px;">
+                    <h4 style="color: var(--primary-blue); margin-bottom: 10px;">💡 Clinical Workflow</h4>
+                    <p><strong>Step 1:</strong> AI screens all inpatient ECGs for AF signature</p>
+                    <p><strong>Step 2:</strong> High-risk patients → continuous telemetry or ambulatory monitor</p>
+                    <p><strong>Step 3:</strong> Document AF → anticoagulation if CHA₂DS₂-VASc ≥2</p>
+                    <p style="margin-top: 10px;"><strong>Impact:</strong> Detects AF in 4-6% of "high-risk" patients 
+                    who would otherwise be missed, preventing strokes</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- INTERACTIVE ACTIVITY -->
+        <div class="section">
+            <div class="activity-box">
+                <h3 style="color: #F57F17; margin-bottom: 20px;">💻 Interactive Activity: ROI Calculation</h3>
+                
+                <p style="font-size: 1.1rem; margin-bottom: 20px;">
+                    <strong>Scenario:</strong> Your hospital performs 50,000 ECGs annually. You're considering 
+                    implementing AI-ECG for hyperkalemia detection.
+                </p>
+
+                <div style="background: white; padding: 20px; border-radius: 8px;">
+                    <p><strong>Given Data:</strong></p>
+                    <ul style="line-height: 2; margin: 10px 0 10px 20px;">
+                        <li>Hyperkalemia prevalence: 2% of ED ECGs</li>
+                        <li>AI sensitivity: 94%, specificity: 88%</li>
+                        <li>Cost per cardiac arrest: $150,000</li>
+                        <li>AI cost: $5/ECG</li>
+                        <li>Estimated cardiac arrests prevented: 15/year</li>
+                    </ul>
+
+                    <p style="margin-top: 20px;"><strong>Calculate:</strong></p>
+                    <ol style="line-height: 2; margin-left: 20px;">
+                        <li>Annual AI cost = ?</li>
+                        <li>Cost of prevented cardiac arrests = ?</li>
+                        <li>Net savings = ?</li>
+                        <li>ROI = ?</li>
+                    </ol>
+
+                    <button class="btn" onclick="alert('Solution: 1) $250,000/year  2) $2,250,000  3) $2,000,000 net savings  4) ROI = 800% (8:1 return)')">Show Solution</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- IMPLEMENTATION GUIDE -->
+        <div class="section">
+            <h2 class="section-title">Implementation in Clinical Practice</h2>
+
+            <h3 style="color: var(--primary-blue); margin-bottom: 20px;">Mayo Clinic Implementation Model</h3>
+
+            <div style="background: white; padding: 25px; border-radius: 10px; margin: 20px 0;">
+                <h4 style="margin-bottom: 15px;">Phase 1: Validation (3 months)</h4>
+                <ul style="line-height: 2; margin-left: 20px;">
+                    <li>Run AI silently alongside standard ECG interpretation</li>
+                    <li>Compare AI alerts to clinical outcomes</li>
+                    <li>Calibrate thresholds for local patient population</li>
+                    <li>Train staff on AI capabilities and limitations</li>
+                </ul>
+
+                <h4 style="margin: 25px 0 15px 0;">Phase 2: Pilot (6 months)</h4>
+                <ul style="line-height: 2; margin-left: 20px;">
+                    <li>Implement in ED only (highest impact, clearest ROI)</li>
+                    <li>AI alerts trigger automated STAT lab orders</li>
+                    <li>Page ED physician for critical alerts (K+, STEMI)</li>
+                    <li>Track time-to-treatment, outcomes, false positive rate</li>
+                </ul>
+
+                <h4 style="margin: 25px 0 15px 0;">Phase 3: Expansion (ongoing)</h4>
+                <ul style="line-height: 2; margin-left: 20px;">
+                    <li>Roll out to all inpatient and outpatient ECGs</li>
+                    <li>Integrate with EHR for automated clinical decision support</li>
+                    <li>Use for population health screening (LV dysfunction, AF)</li>
+                    <li>Continuous model refinement with local data</li>
+                </ul>
+            </div>
+
+            <h3 style="color: var(--primary-blue); margin: 30px 0 15px 0;">Key Success Factors</h3>
+            <table class="data-table">
+                <tr>
+                    <th>Factor</th>
+                    <th>Mayo Clinic Approach</th>
+                </tr>
+                <tr>
+                    <td><strong>Physician Buy-in</strong></td>
+                    <td>Grand rounds presentations, share success stories, transparent performance metrics</td>
+                </tr>
+                <tr>
+                    <td><strong>Alert Fatigue</strong></td>
+                    <td>Only critical alerts (K+, STEMI) page physicians. Others go to worklist.</td>
+                </tr>
+                <tr>
+                    <td><strong>False Positives</strong></td>
+                    <td>Accept 12% FP rate for hyperkalemia (trade-off for 94% sensitivity acceptable)</td>
+                </tr>
+                <tr>
+                    <td><strong>EHR Integration</strong></td>
+                    <td>Epic integration: AI results appear in Orders section, not buried in notes</td>
+                </tr>
+                <tr>
+                    <td><strong>Liability</strong></td>
+                    <td>AI is decision support, not replacement. Physician retains final authority.</td>
+                </tr>
+            </table>
+        </div>
+
+        <!-- KNOWLEDGE CHECK 2 -->
+        <div class="section">
+            <div class="quiz-box">
+                <h3 style="color: var(--accent-purple); margin-bottom: 20px;">🎓 Knowledge Check #2</h3>
+                <p class="quiz-question">Your hospital wants to implement AI-ECG for LV dysfunction screening. 
+                Which patient population would benefit MOST from this screening program?</p>
+                
+                <div style="margin: 20px 0;">
+                    <label class="quiz-option">
+                        <input type="radio" name="quiz2" value="a">
+                        A) All patients with known heart failure (already getting echoes)
+                    </label>
+                    <label class="quiz-option">
+                        <input type="radio" name="quiz2" value="b">
+                        B) Pre-operative patients getting clearance ECGs (asymptomatic, may have hidden LV dysfunction)
+                    </label>
+                    <label class="quiz-option">
+                        <input type="radio" name="quiz2" value="c">
+                        C) ICU patients on continuous telemetry
+                    </label>
+                    <label class="quiz-option">
+                        <input type="radio" name="quiz2" value="d">
+                        D) Patients with acute chest pain (getting echo anyway)
+                    </label>
+                </div>
+
+                <button class="btn" onclick="checkQuiz2()">Check Answer</button>
+                
+                <div id="quiz2Feedback" style="display: none; margin-top: 25px; padding: 30px; border-radius: 8px;"></div>
+            </div>
+        </div>
+
+        <!-- FUTURE DIRECTIONS -->
+        <div class="section">
+            <h2 class="section-title">Future Directions & Research</h2>
+
+            <div style="background: linear-gradient(135deg, #E3F2FD, #BBDEFB); padding: 30px; border-radius: 12px; margin: 25px 0;">
+                <h3 style="color: var(--primary-blue); margin-bottom: 20px;">What's Next in AI-ECG?</h3>
+                
+                <div class="key-points" style="background: white; padding: 25px; border-radius: 8px;">
+                    <h4 style="margin-bottom: 15px;">Emerging Applications:</h4>
+                    <ul style="line-height: 2;">
+                        <li><strong>Pulmonary Embolism:</strong> Detect PE from ECG (AUC 0.85)</li>
+                        <li><strong>Cardiac Amyloidosis:</strong> Screen for infiltrative disease</li>
+                        <li><strong>Hypertrophic Cardiomyopathy:</strong> Early detection before clinical diagnosis</li>
+                        <li><strong>Valve Disease:</strong> Predict severe AS from ECG</li>
+                        <li><strong>Mortality Risk:</strong> 5-year all-cause mortality prediction</li>
+                    </ul>
+                </div>
+
+                <div style="background: white; padding: 25px; border-radius: 8px; margin-top: 20px;">
+                    <h4 style="margin-bottom: 15px;">Technical Advances:</h4>
+                    <ul style="line-height: 2;">
+                        <li><strong>Continuous Learning:</strong> Models update with new data</li>
+                        <li><strong>Federated Learning:</strong> Train on multi-site data without sharing</li>
+                        <li><strong>Explainable AI:</strong> Show which ECG features drive predictions</li>
+                        <li><strong>Multi-modal Integration:</strong> Combine ECG + EHR + labs for better prediction</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- RESOURCES -->
+        <div class="section">
+            <div style="background: #E3F2FD; padding: 30px; border-radius: 12px;">
+                <h3 style="color: var(--primary-blue); margin-bottom: 20px;">📚 Key Resources</h3>
+                
+                <h4 style="margin: 20px 0 10px 0;">Landmark Papers:</h4>
+                <div style="background: white; padding: 15px; border-radius: 6px; margin: 8px 0;">
+                    📄 <a href="https://doi.org/10.1161/CIRCULATIONAHA.119.041980" target="_blank" style="color: var(--primary-blue); text-decoration: none;">Attia et al. (Circulation 2019) - AI for LV dysfunction detection</a>
+                </div>
+                <div style="background: white; padding: 15px; border-radius: 6px; margin: 8px 0;">
+                    📄 <a href="https://doi.org/10.1161/JAHA.119.013105" target="_blank" style="color: var(--primary-blue); text-decoration: none;">Galloway et al. (JAHA 2019) - Hyperkalemia prediction</a>
+                </div>
+                <div style="background: white; padding: 15px; border-radius: 6px; margin: 8px 0;">
+                    📄 <a href="https://doi.org/10.1016/S0140-6736(19)31721-0" target="_blank" style="color: var(--primary-blue); text-decoration: none;">Attia et al. (Lancet 2019) - AF detection from sinus rhythm</a>
+                </div>
+                
+                <h4 style="margin: 30px 0 10px 0;">Implementation Guides:</h4>
+                <div style="background: white; padding: 15px; border-radius: 6px; margin: 8px 0;">
+                    📋 <a href="https://www.ahajournals.org" target="_blank" style="color: var(--primary-blue); text-decoration: none;">AHA Statement on AI in Cardiovascular Medicine</a>
+                </div>
+                <div style="background: white; padding: 15px; border-radius: 6px; margin: 8px 0;">
+                    📋 <a href="https://www.mayoclinic.org" target="_blank" style="color: var(--primary-blue); text-decoration: none;">Mayo Clinic AI-ECG Resources</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- NAVIGATION -->
+        <div style="text-align: center; margin: 40px 0;">
+            <a href="lecture_5.1_ai_cardiac_imaging.html" class="btn">← Previous Lecture</a>
+            <a href="index.html" class="btn">Back to Lectures</a>
+            <a href="lecture_7.1_heart_failure_ai.html" class="btn">Next Lecture →</a>
+        </div>
+    </div>
+
+    <div class="footer">
+        <h3>Interactive Lecture 6.1: AI-ECG & Arrhythmia Detection</h3>
+        <p style="margin-top: 15px;">Module 2: Clinical Applications | Week 6</p>
+        <p style="margin-top: 20px;">📧 <a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="9ae9efeaeaf5e8eedaf9fbe8fef3f5fbf3f6f3ecffb4f9f5f7">[email&#160;protected]</a> | 📱 +1 (614) 967-8728</p>
+    <script>
+        function checkQuiz1() {
+            const selected = document.querySelector('input[name="quiz1"]:checked');
+            const feedback = document.getElementById('quiz1Feedback');
+            
+            if (!selected) {
+                alert('Please select an answer');
+                return;
+            }
+            
+            feedback.style.display = 'block';
+            
+            if (selected.value === 'b') {
+                feedback.style.background = '#E8F5E9';
+                feedback.style.border = '2px solid var(--success-green)';
+                feedback.style.borderLeft = '5px solid var(--success-green)';
+                feedback.innerHTML = `
+                    <h4 style="color: var(--success-green); margin-bottom: 20px; font-size: 1.3rem;">✓ Correct!</h4>
+                    <p style="line-height: 1.8; margin-bottom: 15px;">
+                        With <strong>92% AI confidence</strong> and a <strong>high-risk patient</strong> (CKD, weakness), 
+                        you should start <strong>calcium gluconate</strong> for cardiac membrane stabilization BEFORE 
+                        waiting for lab confirmation.
+                    </p>
+                    
+                    <div style="background: white; padding: 20px; border-radius: 8px; margin: 20px 0;">
+                        <p style="font-weight: 600; margin-bottom: 10px;">Why This is the Correct Action:</p>
+                        <ul style="line-height: 2; margin-left: 20px;">
+                            <li><strong>Calcium gluconate</strong> stabilizes cardiac membranes - prevents VF/VT</li>
+                            <li>Does NOT lower K+ but protects the heart while confirming</li>
+                            <li>Safe even if K+ turns out to be normal</li>
+                            <li>Standard of care for suspected life-threatening hyperkalemia</li>
+                        </ul>
+                    </div>
+                `;
+            } else {
+                feedback.style.background = '#FFEBEE';
+                feedback.style.border = '2px solid #C62828';
+                feedback.style.borderLeft = '5px solid #C62828';
+                feedback.innerHTML = `
+                    <h4 style="color: #C62828; margin-bottom: 20px; font-size: 1.3rem;">✗ Incorrect</h4>
+                    <p>The correct answer is <strong>B: Start calcium gluconate immediately</strong> for cardiac protection before labs confirm.</p>
+                `;
+            }
+            feedback.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        function checkQuiz2() {
+            const selected = document.querySelector('input[name="quiz2"]:checked');
+            const feedback = document.getElementById('quiz2Feedback');
+            
+            if (!selected) {
+                alert('Please select an answer');
+                return;
+            }
+            
+            feedback.style.display = 'block';
+            
+            if (selected.value === 'b') {
+                feedback.style.background = '#E8F5E9';
+                feedback.style.border = '2px solid var(--success-green)';
+                feedback.style.borderLeft = '5px solid var(--success-green)';
+                feedback.innerHTML = `
+                    <h4 style="color: var(--success-green); margin-bottom: 20px; font-size: 1.3rem;">✓ Correct!</h4>
+                    <p><strong>Pre-operative patients</strong> are ideal - getting routine ECG anyway, often asymptomatic, 
+                    may have undiagnosed LV dysfunction affecting surgical risk. Mayo found 3-5% had unknown EF <35%.</p>
+                `;
+            } else {
+                feedback.style.background = '#FFEBEE';
+                feedback.style.border = '2px solid #C62828';
+                feedback.style.borderLeft = '5px solid #C62828';
+                feedback.innerHTML = `
+                    <h4 style="color: #C62828; margin-bottom: 20px; font-size: 1.3rem;">✗ Incorrect</h4>
+                    <p>Correct answer is <strong>B: Pre-operative patients</strong> - screening population getting ECGs anyway.</p>
+                `;
+            }
+            feedback.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+    </script>
+</body>
+</html>
